@@ -1,11 +1,16 @@
 const racine = document.documentElement, $ = (s, z = document) => z.querySelector(s), $$ = (s, z = document) => [...z.querySelectorAll(s)];
 racine.classList.add('js');
 
-// Menu mobile : se referme après un choix ou un clic ailleurs.
+// L'en-tête suit la lecture : un filet l'en détache dès qu'on quitte le haut de la page.
+const tete = $('.tete');
+if (tete) { const poser = () => tete.classList.toggle('colle', scrollY > 2); addEventListener('scroll', poser, { passive: true }); poser(); }
+
+// Menu mobile : se referme après un choix, ou dès qu'on touche la page ailleurs.
 const menu = $('.menu');
 if (menu) {
   menu.addEventListener('click', e => { if (e.target.closest('a')) menu.open = false; });
-  document.addEventListener('click', e => { if (menu.open && !menu.contains(e.target)) menu.open = false; });
+  document.addEventListener('pointerdown', e => { if (menu.open && !menu.contains(e.target)) menu.open = false; });   // « click » ne part pas toujours d'un simple paragraphe sur iPhone
+  menu.addEventListener('focusout', e => { if (e.relatedTarget && !menu.contains(e.relatedTarget)) menu.open = false; });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && menu.open) { menu.open = false; $('summary', menu).focus(); } });
 }
 

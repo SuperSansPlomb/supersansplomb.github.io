@@ -6,9 +6,9 @@ if (menu) {
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary').focus(); } });
 }
 // Le train s'arrête si le lecteur préfère moins d'animations, ou quand l'illustration n'est plus à l'écran.
-const coupe = document.querySelector('.coupe-svg');
-if (coupe && coupe.pauseAnimations) {
-  const calme = matchMedia('(prefers-reduced-motion: reduce)');
+const calme = matchMedia('(prefers-reduced-motion: reduce)');
+for (const coupe of document.querySelectorAll('.coupe-svg')) {
+  if (!coupe.pauseAnimations) break;
   let visible = true;
   const regler = () => {
     if (calme.matches) { coupe.setCurrentTime(21); coupe.pauseAnimations(); }

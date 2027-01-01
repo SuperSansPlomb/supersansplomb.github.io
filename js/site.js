@@ -18,7 +18,8 @@ if (menu) {
    préfère moins de mouvement, tout est déjà à sa place. */
 const calme = matchMedia('(prefers-reduced-motion: reduce)');
 let fige = false;                                              // voir le bouton au bas de la page
-const nombre = n => String(n).replace(/\B(?=(\d{3})+$)/g, '\u00a0');
+const EN = racine.lang.startsWith('en');                      // les pages anglaises partagent ce script
+const nombre = n => String(n).replace(/\B(?=(\d{3})+$)/g, EN ? ',' : '\u00a0');
 const jouer = (duree, pas, fin) => {                           // pas(u), u allant de 0 à 1 ; renvoie de quoi l'interrompre
   let id, t0;
   const image = t => { t0 ??= t; const u = fige ? 1 : Math.min(1, (t - t0) / duree); pas(u); if (u < 1) id = requestAnimationFrame(image); else fin?.(); };
@@ -32,11 +33,12 @@ let arreter = () => {};
 const montrer = an => {
   const a = Math.floor(an + 1e-6), m = bati(a);
   $('[data-annee]').textContent = a;
-  annee.step = an === a ? 1 : 'any'; annee.value = an; annee.style.setProperty('--p', (an - 1) / 23 * 100 + '%'); annee.setAttribute('aria-valuetext', `Année ${a} : ${nombre(m)} maisons`);
+  annee.step = an === a ? 1 : 'any'; annee.value = an; annee.style.setProperty('--p', (an - 1) / 23 * 100 + '%'); annee.setAttribute('aria-valuetext', EN ? `Year ${a}: ${nombre(m)} houses` : `Année ${a} : ${nombre(m)} maisons`);
   for (const g of $$('.an', villes)) { const venir = +g.dataset.an > a; if (!venir && g.classList.contains('avenir')) g.classList.add('neuf'); if (venir) g.classList.remove('neuf'); g.classList.toggle('avenir', venir); }
 };
 annee?.addEventListener('input', () => { arreter(); montrer(+annee.value); const m = bati(+annee.value);
-  $('[data-legende]').textContent = 'Une maison du dessin en représente 100. ' + (m ? `À la fin de l’année\u00a0${annee.value}, ${nombre(m)}\u00a0maisons sont bâties.` : 'La première année sert à préparer le chantier.'); });
+  $('[data-legende]').textContent = EN ? 'Each house in the drawing stands for 100. ' + (m ? `By the end of year\u00a0${annee.value}, ${nombre(m)}\u00a0houses are built.` : 'The first year goes into preparing the site.')
+    : 'Une maison du dessin en représente 100. ' + (m ? `À la fin de l’année\u00a0${annee.value}, ${nombre(m)}\u00a0maisons sont bâties.` : 'La première année sert à préparer le chantier.'); });
 
 // La course, matin et soir : le train d'Huberdeau (48 min) contre l'auto de Saint-Jérôme. Une minute de trajet dure un dixième de seconde.
 const COURSE = { matin: { depart: 420, auto: 75, jour: [.03, .14] }, soir: { depart: 1020, auto: 70, jour: [.8, .97] } };
@@ -142,7 +144,7 @@ if (lot && !calme.matches) {
 // Bouton « Arrêter les animations ».
 const figer = $('.figer');
 if (figer && !calme.matches) {
-  const appliquer = v => { fige = v; if (v) finir(); racine.classList.toggle('fige', v); figer.textContent = v ? 'Relancer les animations' : 'Arrêter les animations'; films.forEach(regler); try { sessionStorage.setItem('fige', v ? '1' : ''); } catch {} };
+  const appliquer = v => { fige = v; if (v) finir(); racine.classList.toggle('fige', v); figer.textContent = EN ? (v ? 'Restart the animations' : 'Stop the animations') : v ? 'Relancer les animations' : 'Arrêter les animations'; films.forEach(regler); try { sessionStorage.setItem('fige', v ? '1' : ''); } catch {} };
   figer.hidden = false; figer.addEventListener('click', () => appliquer(!fige));
   let avant = ''; try { avant = sessionStorage.getItem('fige'); } catch {}
   if (avant) appliquer(true);

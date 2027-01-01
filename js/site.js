@@ -20,28 +20,24 @@ const jouer = (duree, pas, fin) => {                           // pas(u), u alla
   id = requestAnimationFrame(image);
   return () => cancelAnimationFrame(id);
 };
-const ecrire = (el, u) => { el.textContent = nombre(Math.round(el.dataset.n * u)) + (el.dataset.apres || ''); };
-const compter = (el, duree = 1200, delai = 0) => setTimeout(() => jouer(duree, u => ecrire(el, 1 - (1 - u) ** 3)), delai);
-const zero = z => $$('[data-n]', z).forEach(b => ecrire(b, 0)), plein = z => $$('[data-n]', z).forEach(b => ecrire(b, 1));
-
 // Les deux villes, année après année (livraisons du livre : 12 000 maisons à l'an 8, 32 000 à l'an 16, 50 000 à l'an 24).
-const bati = an => an <= 1 ? 0 : an <= 8 ? 12000 * (an - 1) / 7 : an <= 16 ? 12000 + 2500 * (an - 8) : 32000 + 2250 * (an - 16);
+const bati = an => an <= 1 ? 0 : an <= 8 ? Math.round(12000 * (an - 1) / 7) : an <= 16 ? 12000 + 2500 * (an - 8) : 32000 + 2250 * (an - 16);
 const villes = $('.p-maisons'), annee = $('#annee');
 let arreter = () => {};
 const montrer = an => {
-  const a = Math.floor(an + 1e-6), m = Math.round(bati(an));
-  $('[data-maisons]').textContent = nombre(m); $('[data-liberes]').textContent = nombre(Math.round(m * .7)); $('[data-annee]').textContent = a;
+  const a = Math.floor(an + 1e-6), m = bati(a);
+  $('[data-annee]').textContent = a;
   annee.step = an === a ? 1 : 'any'; annee.value = an; annee.style.setProperty('--p', (an - 1) / 23 * 100 + '%'); annee.setAttribute('aria-valuetext', `Année ${a} : ${nombre(m)} maisons`);
   for (const g of $$('.an', villes)) { const venir = +g.dataset.an > a; if (!venir && g.classList.contains('avenir')) g.classList.add('neuf'); if (venir) g.classList.remove('neuf'); g.classList.toggle('avenir', venir); }
 };
-annee?.addEventListener('input', () => { arreter(); villes.classList.remove('attente'); montrer(+annee.value); });
+annee?.addEventListener('input', () => { arreter(); montrer(+annee.value); const m = bati(+annee.value);
+  $('[data-legende]').textContent = 'Une maison du dessin en représente 100. ' + (m ? `À la fin de l’année\u00a0${annee.value}, ${nombre(m)}\u00a0maisons sont bâties.` : 'La première année sert à préparer le chantier.'); });
 
 // La course vers Montréal : le train d'Huberdeau contre l'auto de Saint-Jérôme.
 const courir = (z, u) => {
-  const m = Math.round(48 * u), e = u * u * u * (u * (6 * u - 15) + 10), s = u - Math.sin(10 * Math.PI * u) / (10 * Math.PI);
+  const e = u * u * u * (u * (6 * u - 15) + 10), s = u - Math.sin(10 * Math.PI * u) / (10 * Math.PI);
   $('[data-train]', z).setAttribute('transform', `translate(${(332 - 298 * e).toFixed(2)} 78)`);
   $('[data-autos]', z).setAttribute('transform', `translate(${(-112 * s).toFixed(2)} 0)`);
-  $('[data-chrono]', z).textContent = m + (m < 2 ? '\u00a0minute' : '\u00a0minutes');
 };
 
 // Un point dans la forêt : la caméra recule depuis les deux villes jusqu'à voir 7 800 points.
@@ -59,13 +55,11 @@ const peindre = (z, u) => {
 };
 
 const SCENES = {
-  barres: { avant: zero, joue: z => $$('[data-n]', z).forEach((b, k) => compter(b, 1100, k * 180)), fin: plein },
+  prix: { cible: '.prix-net' }, travail: { cible: '.equipe' },
   maisons: { cible: '.quartiers', avant: () => montrer(1), joue: () => { arreter = jouer(7600, u => montrer(1 + 23 * u)); }, fin: () => montrer(24) },
   course: { cible: '.course', avant: z => courir(z, 0), fin: z => courir(z, 1), joue: z => {
     const b = $('.rejouer', z), partir = () => { arret?.(); arret = jouer(5600, u => courir(z, u), () => { b.hidden = false; }); }; let arret;
     setTimeout(partir, 250); b.addEventListener('click', partir); } },
-  services: { cible: '.services', lignes: '.services li', avant: zero, fin: plein, joue: z => (z.matches('li') ? [z] : $$('.services li', z)).forEach((li, k) => {
-    const s = $$('.icones svg', li), T = Math.min(1700, 260 + s.length * 45); s.forEach((e, i) => { e.style.transitionDelay = k * 90 + (1 - (1 - i / s.length) ** (1 / 3)) * T + 'ms'; }); compter($('[data-n]', li), T, k * 90); }) },
   foret: { cible: '.foret', avant: z => peindre(z, 0), joue: z => setTimeout(() => jouer(3000, u => peindre(z, u)), 500), fin: z => peindre(z, 1) },
   cascade: { cible: '.piste', lignes: 'li' }, carte: {},
 };

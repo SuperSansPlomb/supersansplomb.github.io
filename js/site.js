@@ -21,7 +21,7 @@ let fige = false;                                              // voir le bouton
 const nombre = n => String(n).replace(/\B(?=(\d{3})+$)/g, '\u00a0');
 const jouer = (duree, pas, fin) => {                           // pas(u), u allant de 0 à 1 ; renvoie de quoi l'interrompre
   let id, t0;
-  const image = t => { t0 ??= t; const u = Math.min(1, (t - t0) / duree); pas(u); if (u < 1) id = requestAnimationFrame(image); else fin?.(); };
+  const image = t => { t0 ??= t; const u = fige ? 1 : Math.min(1, (t - t0) / duree); pas(u); if (u < 1) id = requestAnimationFrame(image); else fin?.(); };
   id = requestAnimationFrame(image);
   return () => cancelAnimationFrame(id);
 };
@@ -38,34 +38,66 @@ const montrer = an => {
 annee?.addEventListener('input', () => { arreter(); montrer(+annee.value); const m = bati(+annee.value);
   $('[data-legende]').textContent = 'Une maison du dessin en représente 100. ' + (m ? `À la fin de l’année\u00a0${annee.value}, ${nombre(m)}\u00a0maisons sont bâties.` : 'La première année sert à préparer le chantier.'); });
 
-// La course vers Montréal : le train d'Huberdeau contre l'auto de Saint-Jérôme.
-const courir = (z, u) => {
-  const e = u * u * u * (u * (6 * u - 15) + 10), s = u - Math.sin(10 * Math.PI * u) / (10 * Math.PI);
-  $('[data-train]', z).setAttribute('transform', `translate(${(332 - 298 * e).toFixed(2)} 78)`);
-  $('[data-autos]', z).setAttribute('transform', `translate(${(-112 * s).toFixed(2)} 0)`);
+// La course, matin et soir : le train d'Huberdeau (48 min) contre l'auto de Saint-Jérôme. Une minute de trajet dure un dixième de seconde.
+const COURSE = { matin: { depart: 420, auto: 75, jour: [.03, .14] }, soir: { depart: 1020, auto: 70, jour: [.8, .97] } };
+const doux = u => u * u * u * (u * (6 * u - 15) + 10);
+const noter = (z, quoi) => $$(`[data-quand=${quoi}]`, z).forEach(e => e.classList.add('la'));
+const cadran = (z, t, d) => {                                  // t : minutes depuis minuit ; d : où en est le soleil dans sa journée
+  $('[data-petite]', z).setAttribute('transform', `rotate(${(t / 2 % 360).toFixed(1)})`);
+  $('[data-grande]', z).setAttribute('transform', `rotate(${(t * 6 % 360).toFixed(1)})`);
+  $('[data-soleil]', z).setAttribute('transform', `translate(${(88 + 300 * d).toFixed(1)} ${(108 - 92 * Math.sin(Math.PI * d)).toFixed(1)})`);
+};
+const rouler = (z, acte, m) => {                               // m : minutes écoulées depuis le départ
+  const c = COURSE[acte], retour = acte === 'soir', e = doux(Math.min(1, m / 48)), v = Math.min(1, m / c.auto), d = 214 * (v - Math.sin(10 * Math.PI * v) / (10 * Math.PI));
+  const x = retour ? 12 + d : 226 - d, y = 214 - 5 * Math.max(0, 1 - (226 - x) / 24);
+  z.classList.toggle('est-soir', retour); z.classList.toggle('freine', v > 0 && v < 1 && Math.cos(10 * Math.PI * v) > .3);
+  $('[data-train]', z).setAttribute('transform', `translate(${(retour ? 8 + 318 * e : 326 - 318 * e).toFixed(2)} 112)`);
+  $('[data-auto]', z).setAttribute('transform', `translate(${(retour ? x + 22.4 : x).toFixed(2)} ${y.toFixed(2)})${retour ? ' scale(-1 1)' : ''}`);
+  $(`[data-file=${acte}] > g`, z).setAttribute('transform', `translate(${(retour ? d : -d).toFixed(2)} 214)`);
+  cadran(z, c.depart + m, c.jour[0] + (c.jour[1] - c.jour[0]) * v);
+  if (m >= 48) noter(z, acte + '-train');
+  if (m >= c.auto) noter(z, acte + '-auto');
+};
+const JOURNEE = 18600;                                         // durée de la scène : l'aller, une pause, l'après-midi qui passe, le retour
+const journee = (z, ms) => {
+  if (ms < 9300) return rouler(z, 'matin', Math.min(75, Math.max(0, ms - 500) / 100));
+  if (ms >= 11600) return rouler(z, 'soir', Math.min(70, (ms - 11600) / 100));
+  const k = doux(Math.min(1, (ms - 9300) / 1700)); rouler(z, k < .5 ? 'matin' : 'soir', k < .5 ? 75 : 0); cadran(z, 495 + 525 * k, .14 + .66 * k);
 };
 
-// Un point dans la forêt : la caméra recule depuis les deux villes jusqu'à voir 7 800 points.
+// Toute la forêt du Québec en carrés de 100 km² : la caméra recule depuis les deux villes (116 km², un carré et un sixième).
+const CARRES = 9060, TONS = ['#5E9A74', '#6AA680', '#558F6B'];
 const peindre = (z, u) => {
-  const c = $('canvas', z), r = $('.repere', z), w = c.clientWidth, h = c.clientHeight, d = Math.min(3, devicePixelRatio || 1), [nx, ny] = w / h > 1.7 ? [130, 60] : [100, 78];
-  if (c.width !== Math.round(w * d)) { c.width = Math.round(w * d); c.height = Math.round(h * d); }
-  const g = c.getContext('2d'), p = w / nx, vx = (Math.floor(nx * (nx > 100 ? .62 : .34)) + .5) * p, vy = (Math.floor(ny * .55) + .5) * p;
-  const e = u < .5 ? 2 * u * u : 1 - 2 * (1 - u) ** 2, k = (.36 * h / (.33 * p)) ** (1 - e), ax = w / 2 + (vx - w / 2) * e, ay = h / 2 + (vy - h / 2) * e, ray = .33 * p * k;
-  g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h); g.fillStyle = '#5E9A74'; g.beginPath();
-  const i0 = Math.max(0, Math.floor((vx - ax / k) / p) - 1), i1 = Math.min(nx - 1, Math.ceil((vx + (w - ax) / k) / p)), j0 = Math.max(0, Math.floor((vy - ay / k) / p) - 1), j1 = Math.min(ny - 1, Math.ceil((vy + (h - ay) / k) / p));
-  for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const x = ((i + .5) * p - vx) * k + ax, y = ((j + .5) * p - vy) * k + ay; if (Math.abs(x - ax) + Math.abs(y - ay) > ray) { g.moveTo(x + ray, y); g.arc(x, y, ray, 0, 6.2832); } }
-  g.fill(); g.fillStyle = '#FFC44D'; g.beginPath(); g.arc(ax, ay, Math.max(ray, 2), 0, 6.2832); g.fill();
-  if (e < .5) { g.globalAlpha = 1 - 2 * e; g.fillStyle = '#14352B'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `600 ${Math.round(ray * .5)}px "Fira Titre",sans-serif`; g.fillText('116\u00a0km²', ax, ay); g.globalAlpha = 1; }
-  r.style.left = vx + 'px'; r.style.top = vy + 'px'; r.style.opacity = u < 1 ? 0 : '';
+  const b = $('.foret', z), c = $('canvas', z), r = $('.repere', z), d = Math.min(3, devicePixelRatio || 1), w = b.clientWidth;
+  const pas = Math.round(w * d / (w > 600 ? 115 : w > 430 ? 110 : 105)) / d, nx = Math.floor(w / pas), ny = Math.ceil(CARRES / nx), h = ny * pas;      // côté d'un carré : un nombre entier de points de l'écran
+  if (c.width !== Math.round(w * d) || c.height !== Math.round(h * d)) { c.width = Math.round(w * d); c.height = Math.round(h * d); b.style.height = h + 'px'; b.style.aspectRatio = 'auto'; }
+  const g = c.getContext('2d'), ci = Math.floor(nx * .36), cj = Math.floor(ny * .56), e = u < .5 ? 2 * u * u : 1 - 2 * (1 - u) ** 2, k = (.44 * h / pas) ** (1 - e);
+  const vx = (ci + .58) * pas, vy = (cj + .5) * pas, ax = w / 2 + (vx - w / 2) * e, ay = h / 2 + (vy - h / 2) * e, X = i => (i * pas - vx) * k + ax, Y = j => (j * pas - vy) * k + ay;
+  const cote = pas * k, vide = Math.max(1 / d, cote * .12), s = cote - vide;
+  g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
+  const i0 = Math.max(0, Math.floor((vx - ax / k) / pas)), i1 = Math.min(nx - 1, Math.ceil((vx + (w - ax) / k) / pas)), j0 = Math.max(0, Math.floor((vy - ay / k) / pas)), j1 = Math.min(ny - 1, Math.ceil((vy + (h - ay) / k) / pas));
+  TONS.forEach((ton, n) => { g.fillStyle = ton; g.beginPath(); for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) if (j * nx + i < CARRES && (i * 7 + j * 13 + (i * j) % 5) % 3 === n) g.rect(X(i), Y(j), s, s); g.fill(); });
+  g.fillStyle = '#FFC44D'; g.fillRect(X(ci), Y(cj), s, s); g.fillRect(X(ci + 1), Y(cj), Math.max(s * .16, 1 / d), s);
+  if (e < .45) {                                               // de près : la surface, et la mesure d'un carré
+    const o = 1 - e / .45, q = Math.round(s * .2), m = Math.round(s * .1), bas = Y(cj) + s + vide + m; g.globalAlpha = o; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = '#14352B'; g.font = `600 ${q}px "Fira Titre",sans-serif`; g.fillText('100\u00a0km²', X(ci) + s / 2, Y(cj) + s / 2); g.font = `600 ${Math.round(s * .13)}px "Fira Titre",sans-serif`; g.fillText('16', X(ci + 1) + s * .08, Y(cj) + s / 2);
+    g.fillRect(X(ci) + s / 2 - s * .3, Y(cj) + s + vide + m * .6, s * .6, m * 1.9); g.fillStyle = '#fff'; g.font = `600 ${Math.round(m * 1.35)}px "Fira",sans-serif`; g.fillText('10\u00a0km', X(ci) + s / 2, bas + m * .55);
+    g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.beginPath(); for (const [a, b] of [[X(ci), X(ci) + s * .2], [X(ci) + s * .8, X(ci) + s]]) { g.moveTo(a, bas + m * .55); g.lineTo(b, bas + m * .55); } for (const a of [X(ci), X(ci) + s]) { g.moveTo(a, bas); g.lineTo(a, bas + m * 1.1); } g.stroke(); g.globalAlpha = 1;
+  }
+  r.style.left = (ci + .58) * pas + 'px'; r.style.top = vy + 'px'; r.style.opacity = u < 1 ? 0 : '';
 };
 
 const SCENES = {
   prix: { cible: '.prix-net' }, travail: { cible: '.equipe' },
   maisons: { cible: '.quartiers', avant: () => montrer(1), joue: () => { arreter = jouer(7600, u => montrer(1 + 23 * u)); }, fin: () => montrer(24) },
-  course: { cible: '.course', avant: z => courir(z, 0), fin: z => courir(z, 1), joue: z => {
-    const b = $('.rejouer', z), partir = () => { arret?.(); arret = jouer(5600, u => courir(z, u), () => { b.hidden = false; }); }; let arret;
-    setTimeout(partir, 250); b.addEventListener('click', partir); } },
-  foret: { cible: '.foret', avant: z => peindre(z, 0), joue: z => setTimeout(() => jouer(3000, u => peindre(z, u)), 500), fin: z => peindre(z, 1) },
+  course: { cible: '.course', avant: z => { z.classList.add('joue'); $$('[data-quand]', z).forEach(e => e.classList.remove('la')); journee(z, 0); },
+    fin: z => { $$('[data-quand]', z).forEach(e => e.classList.add('la')); rouler(z, 'soir', 70); },
+    joue: z => {
+      const b = $('.rejouer', z); let arret;
+      const partir = () => { arret?.(); b.hidden = true; $$('[data-quand]', z).forEach(e => e.classList.remove('la')); arret = jouer(JOURNEE, u => journee(z, JOURNEE * u), () => { b.hidden = false; }); };
+      partir(); b.addEventListener('click', partir); } },
+  services: { lignes: '.services > li', toujours: true },
+  foret: { cible: '.foret', avant: z => peindre(z, 0), joue: z => setTimeout(() => jouer(4200, u => peindre(z, u)), 1100), fin: z => peindre(z, 1) },
   cascade: { cible: '.piste', lignes: 'li' }, carte: {},
 };
 const scenes = $$('[data-anime]'), attente = new Map(), etroit = matchMedia('(max-width:1060px)').matches;
@@ -79,7 +111,7 @@ if (!calme.matches && 'IntersectionObserver' in window) {
   const attendre = (z, c) => { z.classList.add('attente'); scene(z).avant?.(z); attente.set(c, z); veille.observe(c); presque.observe(c); };
   for (const z of scenes) {
     const s = scene(z);
-    if (etroit && s.lignes) $$(s.lignes, z).forEach(l => attendre(l, l));          // sur un téléphone, chaque ligne part quand elle arrive à l'écran
+    if ((etroit || s.toujours) && s.lignes) $$(s.lignes, z).forEach(l => attendre(l, l));          // sur un téléphone, chaque ligne part quand elle arrive à l'écran
     else attendre(z, s.cible ? $(s.cible, z) : z);
   }
   finir = () => { for (const z of attente.values()) { z.classList.remove('attente'); scene(z).fin?.(z); } attente.clear(); };
@@ -96,7 +128,7 @@ const regler = f => {
 };
 const surveiller = (el, suite) => new IntersectionObserver(([e]) => suite(e.isIntersecting)).observe(el);
 for (const f of films) { surveiller(f.s, v => { f.visible = v; regler(f); }); regler(f); }
-for (const z of $$('.ouverture,.pied,.foret')) surveiller(z, v => z.classList.toggle('hors', !v));
+for (const z of $$('.ouverture,.pied,.foret,.services > li')) surveiller(z, v => z.classList.toggle('hors', !v));
 calme.addEventListener('change', () => films.forEach(regler));
 
 // Le terrain au fil des saisons.

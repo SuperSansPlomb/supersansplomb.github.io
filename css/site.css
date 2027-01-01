@@ -1,0 +1,241 @@
+/* francislarocque.com — Après la métropole */
+@font-face{font-family:"Fira Titre";src:url(../polices/fira-sans-extra-condensed-600.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Fira";src:url(../polices/fira-sans-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Fira";src:url(../polices/fira-sans-600.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Crimson";src:url(../polices/crimson-pro.woff2) format("woff2");font-weight:200 900;font-display:swap}
+@font-face{font-family:"Crimson";src:url(../polices/crimson-pro-italique.woff2) format("woff2");font-weight:200 900;font-style:italic;font-display:swap}
+
+:root{
+  --sapin:#14352B; --foret:#1F5C4A; --mousse:#A9CDB4; --ambre:#E39A12; --ambre-f:#8C5A00;
+  --creme:#F2E6BF; --carnet:#FBF8F1; --encre:#17261F; --gris:#55615A; --filet:#D3DBD5;
+  --titre:"Fira Titre","Fira Sans Extra Condensed","Arial Narrow",sans-serif;
+  --net:"Fira","Fira Sans",system-ui,sans-serif; --livre:"Crimson",Georgia,serif;
+  --bord:max(20px,5vw);
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--encre);color-scheme:light;font:400 1.25rem/1.55 var(--livre);overflow-x:clip}
+img,svg{display:block;max-width:100%}
+img{height:auto}
+p{margin:0 0 1em;text-wrap:pretty}
+h1,h2,h3{font-family:var(--titre);font-weight:600;line-height:1;margin:0;text-wrap:balance}
+h2{font-size:clamp(2.5rem,5.2vw,4rem);letter-spacing:-.005em}
+a{color:inherit;text-underline-offset:.18em;text-decoration-thickness:1px}
+a:focus-visible,summary:focus-visible,button:focus-visible{outline:3px solid var(--ambre);outline-offset:3px;border-radius:2px}
+.bande{padding:clamp(56px,8vw,112px) var(--bord)}
+.dedans{max-width:1180px;margin-inline:auto}
+.net{font-family:var(--net)}
+.passer{position:absolute;left:-999px;top:0;background:#fff;padding:12px 18px;z-index:20;font:600 1rem var(--net)}
+.passer:focus{left:12px;top:12px}
+
+/* boutons */
+.bouton{display:inline-block;font:600 1.0625rem/1.2 var(--net);text-decoration:none;padding:15px 22px;border-radius:3px;background:var(--sapin);color:#fff}
+.bouton:hover{background:var(--foret)}
+.bouton.clair{background:transparent;color:var(--sapin);box-shadow:inset 0 0 0 1.5px currentColor}
+.bouton.clair:hover{background:rgba(255,255,255,.55)}
+
+/* en-tête */
+.tete{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:18px var(--bord);font:400 1rem/1.3 var(--net);position:relative;z-index:5}
+.tete a{text-decoration:none}
+.tete .nom{font-weight:600}
+.tete ul{display:flex;gap:26px;list-style:none;margin:0;padding:0}
+.tete li a{padding:8px 0;border-bottom:2px solid transparent}
+.tete li a:hover{border-color:currentColor}
+.menu{display:none}
+
+/* ouverture */
+.ouverture{background:linear-gradient(#C9E0D8,#E6EFE0 46%,#F8E7BC 74%);position:relative;overflow:hidden;min-height:max(37.5vw + 250px,min(100svh,37.5vw + 480px));display:flex;flex-direction:column}
+.ouverture .texte{padding:clamp(18px,min(3vw,4svh),48px) var(--bord) 0;position:relative;z-index:2;max-width:calc(1180px + 2*var(--bord));width:100%;margin-inline:auto}
+h1{font-size:clamp(4rem,min(9.4vw,16.5svh),9rem);line-height:.88;letter-spacing:-.012em;color:var(--sapin)}
+.sous-titre{font:italic 400 clamp(1.9rem,min(3.6vw,6.4svh),3.25rem)/1.1 var(--livre);color:var(--sapin);margin:.28em 0 0}
+.chapo{max-width:31em;font-size:clamp(1.1875rem,1.55vw,1.375rem);line-height:1.45;margin:.95em 0 1.15em}
+.actions{display:flex;flex-wrap:wrap;gap:12px}
+.coupe{margin-top:auto;position:relative}
+.coupe-svg{width:100%;height:auto}
+.coupe .k-gare rect{fill:#fff}.coupe .k-gare path{stroke:var(--encre);stroke-width:1.5}
+.coupe .k-gare text{font:600 20px var(--net);fill:var(--encre)}.coupe .k-gare .k-temps{font-weight:400}
+.k-sol,.k-sol2{font:600 20px var(--net);fill:#3A2A0E}.k-sol2{font-weight:400;font-size:18px}
+.k-clair{fill:#fff}.k-petit{display:none}
+
+/* l'idée */
+.idee .dedans{display:grid;gap:clamp(36px,5vw,80px);grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+.idee h2{grid-column:1/-1;max-width:15em}
+.mesure{align-self:start;font-family:var(--net);border-top:3px solid var(--encre);padding-top:18px}
+.mesure h3{font:600 1.1875rem/1.3 var(--net);margin-bottom:22px}
+.barre{margin:0 0 24px}
+.barre b{font:600 3.5rem/1 var(--titre);display:block}
+.barre i{display:block;height:14px;margin:8px 0 10px;background:linear-gradient(90deg,var(--foret) var(--v),#E3E9E4 var(--v))}
+.barre.peu i{background:linear-gradient(90deg,var(--ambre) var(--v),#E3E9E4 var(--v))}
+.barre span{font-size:1rem;line-height:1.4;display:block}
+.source{font:400 .9375rem/1.45 var(--net);color:var(--gris);margin:0}
+
+/* le projet en chiffres */
+.projet{background:var(--sapin);color:#fff}
+.projet .intro{max-width:34em;margin:1.1em 0 2.2em;color:#DCE8E0}
+.registre{list-style:none;margin:0;padding:0}
+.registre li{display:grid;grid-template-columns:minmax(0,15rem) minmax(0,1fr) 8.75rem;gap:10px 40px;align-items:baseline;padding:20px 0 18px;border-top:1px solid rgba(255,255,255,.22)}
+.registre li:last-child{border-bottom:1px solid rgba(255,255,255,.22)}
+.registre b{font:600 clamp(3rem,5vw,4.25rem)/.95 var(--titre);color:var(--creme);white-space:nowrap}
+.registre .ch{white-space:nowrap;font:400 1rem var(--net);color:var(--mousse);text-align:right}
+
+/* les deux villes */
+.villes .haut{display:grid;gap:20px clamp(36px,5vw,80px);grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);align-items:start}
+.villes .intro{margin:1.1em 0 1em}
+.paire{display:grid;gap:10px clamp(36px,5vw,80px);grid-template-columns:repeat(2,minmax(0,1fr));margin-top:clamp(40px,4.5vw,64px)}
+.ville{border-top:3px solid var(--foret);padding-top:20px}
+.ville h3{font-size:2.25rem;margin-bottom:.35em}
+.ville p{margin-bottom:.6em}
+.villes figure{margin:0}
+.carte{width:100%;height:auto;border-radius:3px}
+.c-eau{fill:#9CC6D8}.c-on{fill:#E9EAE5}.c-plaine{fill:#F0DFAE}.c-bouclier{fill:#CFE2D2}
+.c-riv{fill:none;stroke:#7FB2C9;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}.c-riv-g{stroke-width:5;stroke:#9CC6D8}
+.c-rail-f{fill:none;stroke:#fff;stroke-width:10;stroke-linecap:round}
+.c-rail{fill:none;stroke:#B5482B;stroke-width:5;stroke-linecap:round}.c-rail-2{stroke-dasharray:1 10}
+.c-gare{fill:#fff;stroke:var(--encre);stroke-width:3}.c-pole{fill:var(--ambre);stroke:#fff;stroke-width:4}
+.c-nom{font:400 19px var(--net);fill:var(--encre);paint-order:stroke;stroke:rgba(255,255,255,.75);stroke-width:4px;stroke-linejoin:round}.c-nom-g{font-weight:600;font-size:25px}
+.c-temps rect{fill:#B5482B}.c-temps text{font:600 18px var(--net);fill:#fff}
+.c-reg{font:italic 400 24px var(--livre);fill:#2C6B54}.c-reg-p{fill:#7A5A10}.c-reg-o{fill:#6B726D}
+figcaption{font:400 .9375rem/1.45 var(--net);color:var(--gris);margin-top:12px}
+
+/* la maison */
+.photo{margin:0;position:relative}
+.photo img{width:100%;height:clamp(300px,52vw,720px);object-fit:cover;object-position:50% 46%}
+.photo figcaption{margin:0;padding:12px var(--bord) 0;max-width:calc(1180px + 2*var(--bord));margin-inline:auto}
+.maison{padding-top:clamp(40px,5vw,72px)}
+.maison .deux{display:grid;gap:44px clamp(40px,6vw,96px);grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);align-items:start}
+.maison h2{margin-bottom:.55em}
+.maison figure{margin:0}
+.facade{margin-top:36px!important}
+.facade img{border-radius:3px}
+.lot{width:100%;max-width:440px;height:auto;margin-inline:auto}
+.lot text{font:400 15px var(--net);fill:var(--encre)}
+.l-rue{fill:#55615F}.l-acc{fill:#C9CFCB}.l-lot{fill:#E8F1E4;stroke:var(--foret);stroke-width:2.5}.l-bois{fill:#BFD9BE}
+.l-niv{fill:none;stroke:#9DBBA3;stroke-width:1;stroke-dasharray:5 4}
+.l-entree{fill:#CFC8B8}.l-abri{fill:#E6B96B;stroke:#9A6A1C;stroke-width:1.5}.l-trait{stroke:#9A6A1C;stroke-width:1.5}
+.l-maison{fill:#9C5A2C;stroke:#6E3F1F;stroke-width:2}.l-terrasse{fill:#DDB98C;stroke:#9A6A1C;stroke-width:1.5}
+.l-option{fill:#E8F1E4;stroke:var(--foret);stroke-width:1.5;stroke-dasharray:6 5}
+.l-arbre{fill:#5E9A74}.l-arbre2{fill:#D99A2B}
+.l-cote{fill:none;stroke:var(--encre);stroke-width:1.3}
+.lot .l-clair{fill:#fff}.lot .l-clair2{fill:#fff;font-size:15px}.lot .l-gras{fill:#fff;font-weight:600;font-size:19px}.lot .l-p{font-size:13.5px}.lot .l-dim{font-weight:600;font-size:17px}
+
+/* le prix */
+.prix{margin-top:clamp(56px,7vw,96px);border-top:3px solid var(--encre);padding-top:26px}
+.prix h3{font-size:clamp(2rem,3.6vw,2.75rem);margin-bottom:.7em}
+.empile{display:flex;height:58px;margin:0 0 6px;font:600 1rem var(--net);color:#fff}
+.empile span{display:flex;align-items:center;padding:0 12px;white-space:nowrap;overflow:hidden}
+.e1{background:var(--foret)}.e2{background:#9C5A2C}.e3{background:#55615F}
+.e4{background:repeating-linear-gradient(135deg,var(--ambre) 0 6px,#fff 6px 11px);box-shadow:inset 0 0 0 2px var(--ambre)}
+.postes{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:22px 44px;grid-template-columns:repeat(4,minmax(0,1fr));font-family:var(--net);font-size:1rem;line-height:1.45}
+.postes b{display:block;font:600 1.9rem/1.1 var(--titre)}
+.postes li::before{content:"";display:block;width:34px;height:8px;margin-bottom:12px;background:var(--c)}
+.postes li:nth-child(4)::before{background:repeating-linear-gradient(135deg,var(--ambre) 0 4px,#fff 4px 7px);box-shadow:inset 0 0 0 1.5px var(--ambre)}
+.regime{display:grid;gap:10px clamp(40px,6vw,96px);grid-template-columns:repeat(2,minmax(0,1fr));margin-top:44px}
+.regime p{margin:0 0 .8em}
+
+/* ce qui peut mal tourner */
+.risques{background:var(--ambre)}
+.risques .intro{max-width:34em;margin:1em 0 0}
+.trois{display:grid;gap:36px clamp(32px,4vw,64px);grid-template-columns:repeat(3,minmax(0,1fr));margin-top:clamp(36px,4vw,56px)}
+.trois>div{border-top:2px solid var(--encre);padding-top:18px}
+.trois h3{font-size:1.9rem;line-height:1.05;margin-bottom:.55em}
+.trois p{margin:0;font-size:1.1875rem;line-height:1.5}
+
+/* objections */
+.objections .dedans{display:grid;gap:36px clamp(40px,6vw,96px);grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);align-items:start}
+.objections .intro{margin:1em 0 0;color:var(--gris)}
+.objections details{border-top:1px solid var(--filet)}
+.objections details:last-child{border-bottom:1px solid var(--filet)}
+.objections summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:minmax(0,1fr) 28px;gap:18px;align-items:center;padding:20px 0;font:600 1.25rem/1.3 var(--net)}
+.objections summary::-webkit-details-marker{display:none}
+.objections summary::after{content:"";width:18px;height:18px;justify-self:end;background:linear-gradient(currentColor,currentColor) center/18px 2px no-repeat,linear-gradient(currentColor,currentColor) center/2px 18px no-repeat}
+.objections details[open] summary::after{background:linear-gradient(currentColor,currentColor) center/18px 2px no-repeat}
+.objections summary:hover{color:var(--foret)}
+.objections details p{max-width:36em;margin:0 0 1em}
+.objections details p:last-child{margin-bottom:1.6em}
+
+/* extraits */
+.extraits{background:var(--carnet)}
+.extraits .dedans{display:grid;gap:44px clamp(40px,5vw,84px);grid-template-columns:minmax(0,.82fr) minmax(0,1.5fr);align-items:start}
+.couverture{box-shadow:0 1px 2px rgba(23,38,31,.3),0 18px 36px -12px rgba(23,38,31,.45);width:100%;max-width:400px}
+.extraits .intro{margin:1em 0 0;max-width:34em}
+.extrait{margin-top:38px;padding-top:26px;border-top:1px solid #DCCFA9}
+.extrait h3{font-size:2.1rem}
+.extrait .genre{font:400 1rem var(--net);color:var(--gris);margin:.45em 0 0}
+.extrait blockquote{margin:.8em 0 1em;font-size:1.3125rem;line-height:1.5;max-width:32em}
+.extrait.carnet blockquote{font-style:italic}
+.lien{font:600 1.0625rem var(--net);color:var(--foret)}
+
+/* sommaire */
+.sommaire h2{margin-bottom:.25em}
+.sommaire .intro{color:var(--gris);margin:0 0 2.2em}
+.parties{columns:3 300px;column-gap:clamp(32px,4vw,64px)}
+.partie{break-inside:avoid;margin:0 0 38px}
+.partie h3{font:600 1.1875rem/1.3 var(--net);border-top:3px solid var(--foret);padding-top:12px;margin-bottom:12px}
+.partie ol,.partie ul{list-style:none;margin:0;padding:0}
+.partie li{display:grid;grid-template-columns:1.7em minmax(0,1fr);gap:4px;padding:5px 0;font-size:1.1875rem;line-height:1.35}
+.partie li>span{font:400 1rem/1.6 var(--net);color:var(--gris)}
+.partie li em{grid-column:2;color:var(--ambre-f)}
+
+/* auteur et pied */
+.auteur{background:var(--sapin);color:#fff;padding-bottom:0}
+.auteur .dedans{display:grid;gap:20px clamp(40px,6vw,96px);grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr)}
+.auteur p{max-width:36em}
+.pied{background:linear-gradient(var(--sapin),#1A4438 62%,#3C5A3E);color:#fff;padding-top:clamp(56px,8vw,110px)}
+.pied blockquote{margin:0 auto;padding:0 var(--bord);text-align:center;font:italic 400 clamp(1.6rem,3vw,2.4rem)/1.3 var(--livre);color:var(--creme);max-width:24em;text-wrap:balance}
+.pied .nuit{margin-top:clamp(-20px,-1vw,0px);overflow:hidden}
+.pied .nuit img{width:100%}
+.mentions{background:#182326;color:#C4CFCB;font:400 .9375rem/1.55 var(--net);padding:22px var(--bord) 30px}
+.mentions .dedans{display:flex;flex-wrap:wrap;gap:8px 32px;justify-content:space-between}
+.mentions p{margin:0;max-width:46em}
+
+/* pages de lecture */
+.lecture .tete{background:#fff;border-bottom:1px solid var(--filet)}
+.lecture main{padding:clamp(40px,6vw,84px) var(--bord) clamp(56px,8vw,110px)}
+.lecture article{max-width:36rem;margin-inline:auto;font-size:1.3125rem;line-height:1.62}
+.lecture h1{font-size:clamp(2.9rem,7vw,4.6rem);line-height:.96}
+.lecture .genre{font:400 1rem var(--net);color:var(--gris);margin:0 0 .8em}
+.lecture .lieu{font:italic 400 1.25rem var(--livre);color:var(--gris);margin:1em 0 2em}
+.lecture article>p{margin:0 0 .95em}
+.lecture .suite{margin-top:3em;padding-top:1.6em;border-top:1px solid var(--filet);font:400 1.0625rem/1.5 var(--net)}
+.lecture .suite p{margin:0 0 .5em}
+.carnet-page{background:var(--carnet)}
+.carnet-page .tete{background:var(--carnet);border-color:#E5DABB}
+.carnet-page article{position:relative;padding-left:clamp(20px,4vw,40px)}
+.carnet-page article::before{content:"";position:absolute;left:0;top:6px;bottom:0;width:2px;background:var(--ambre)}
+
+@media(min-width:1061px){.coupe{position:absolute;left:0;right:0;bottom:0}}
+@media(max-width:1060px){
+  .coupe{height:clamp(330px,56vw,470px);overflow:hidden}
+  .coupe-svg{position:absolute;bottom:-1px;left:50%;height:calc(100% + 1px);width:auto;max-width:none;transform:translateX(-58%)}
+  .ouverture{min-height:0}
+  .k-bt{display:none}
+  .coupe{margin-top:26px}
+  .postes{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:940px){.k-ml{display:none}}
+@media(max-width:860px){
+  body{font-size:1.1875rem}
+  .tete ul{display:none}
+  .menu{display:block;position:relative}
+  .menu summary{list-style:none;cursor:pointer;font-weight:600;padding:10px 14px;box-shadow:inset 0 0 0 1.5px currentColor;border-radius:3px}
+  .menu summary::-webkit-details-marker{display:none}
+  .menu nav{position:absolute;right:0;top:calc(100% + 8px);background:#fff;box-shadow:0 10px 30px -8px rgba(23,38,31,.45);border-radius:3px;min-width:220px;padding:8px 0}
+  .menu nav a{display:block;padding:12px 20px}
+  .idee .dedans,.villes .haut,.maison .deux,.objections .dedans,.extraits .dedans,.auteur .dedans,.regime,.trois,.paire{grid-template-columns:minmax(0,1fr)}
+  .registre li{grid-template-columns:minmax(0,1fr) auto}
+  .registre .ch{white-space:nowrap;align-self:center}.registre p{grid-column:1/-1;grid-row:2}
+  .couverture{max-width:240px}
+  .empile span{padding:0 8px;font-size:.875rem}
+}
+@media(max-width:640px){
+  .coupe{height:340px;margin-top:-46px}
+  .coupe-svg{transform:translateX(-64.6%)}
+  .k-sj,.k-grand{display:none}.k-petit{display:inline}
+  .coupe .k-petit text{font-size:23px}
+  .empile span{padding:0 6px;font-size:.8125rem}
+  .pied .nuit img{width:190%;max-width:none;margin-left:-82%}
+  .postes{gap:20px 24px}
+}
+.registre p{margin:0;max-width:34em}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{.tete,.actions,.pied,.menu{display:none}body{font-size:11pt}}

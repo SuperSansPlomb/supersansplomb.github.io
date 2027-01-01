@@ -63,7 +63,7 @@ const SCENES = {
   foret: { cible: '.foret', avant: z => peindre(z, 0), joue: z => setTimeout(() => jouer(3000, u => peindre(z, u)), 500), fin: z => peindre(z, 1) },
   cascade: { cible: '.piste', lignes: 'li' }, carte: {},
 };
-const scenes = $$('[data-anime]'), attente = new Map(), etroit = matchMedia('(max-width:860px)').matches;
+const scenes = $$('[data-anime]'), attente = new Map(), etroit = matchMedia('(max-width:1060px)').matches;
 const scene = z => SCENES[z.closest('[data-anime]').dataset.anime];
 let finir = () => {};                                           // met tout de suite à l'état final ce qui attend encore
 if (!calme.matches && 'IntersectionObserver' in window) {

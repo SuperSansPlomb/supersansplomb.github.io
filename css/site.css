@@ -222,12 +222,12 @@ h1{font-size:clamp(4rem,min(9.4vw,16.5svh),9rem);line-height:.88;letter-spacing:
 .foret{position:relative;margin-top:28px;aspect-ratio:115/80;background:conic-gradient(from 90deg at .8px .8px,var(--sapin) 90deg,#5E9A74 0) 0 0/4px 4px}
 .foret canvas{position:absolute;inset:0;width:100%;height:100%}
 .js .foret{background:none}
+.revoir{cursor:pointer;-webkit-tap-highlight-color:transparent}.fige .revoir{cursor:auto}
 .foret .repere{position:absolute;left:62%;top:55%;margin:0;transform:translate(14px,-50%);font:600 1.0625rem/1 var(--net);color:#fff;background:var(--sapin);padding:6px 9px;border-radius:3px;white-space:nowrap;transition:opacity .5s}
 .repere::before{content:"";position:absolute;left:-14px;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border:2px solid var(--or);border-radius:50%;animation:echo 2.6s ease-out infinite}
 @keyframes echo{0%{transform:scale(.5);opacity:1}80%,to{transform:scale(2.3);opacity:0}}
 .cles{list-style:none;margin:16px 0 20px;padding:0;font:400 1.0625rem/1.35 var(--net);color:#fff}
 .cles li{position:relative;padding-left:28px;margin-bottom:7px}.cles li::before{content:"";position:absolute;left:0;top:.2em;width:16px;height:16px;background:#6BAA82}.cles .o::before{background:#FFC44D}
-.attente .repere{opacity:0}
 
 /* de 26 à 8 milliards */
 .cout{background:var(--creme)}

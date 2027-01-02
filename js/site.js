@@ -89,6 +89,7 @@ const peindre = (z, u) => {
   r.style.left = (ci + .58) * pas + 'px'; r.style.top = vy + 'px'; r.style.opacity = u < 1 ? 0 : '';
 };
 
+let arretForet = () => {};
 const SCENES = {
   prix: { cible: '.prix-net' }, travail: { cible: '.equipe' },
   maisons: { cible: '.quartiers', avant: () => montrer(1), joue: () => { arreter = jouer(7600, u => montrer(1 + 23 * u)); }, fin: () => montrer(24) },
@@ -99,28 +100,48 @@ const SCENES = {
       const partir = () => { arret?.(); b.hidden = true; $$('[data-quand]', z).forEach(e => e.classList.remove('la')); arret = jouer(JOURNEE, u => journee(z, JOURNEE * u), () => { b.hidden = false; }); };
       partir(); b.addEventListener('click', partir); } },
   services: { lignes: '.services > li', toujours: true },
-  foret: { cible: '.foret', avant: z => peindre(z, 0), joue: z => setTimeout(() => jouer(4200, u => peindre(z, u)), 1100), fin: z => peindre(z, 1) },
+  foret: { cible: '.foret', revoir: true, avant: z => { arretForet(); peindre(z, 0); }, fin: z => { arretForet(); peindre(z, 1); },
+    joue: z => { const t = setTimeout(() => { arretForet = jouer(4200, u => peindre(z, u)); }, 500); arretForet = () => clearTimeout(t); } },
   cascade: { cible: '.piste', lignes: 'li' }, carte: {},
 };
-const scenes = $$('[data-anime]'), attente = new Map(), etroit = matchMedia('(max-width:1060px)').matches;
+const scenes = $$('[data-anime]'), etroit = matchMedia('(max-width:1060px)').matches;
 const scene = z => SCENES[z.closest('[data-anime]').dataset.anime];
-let finir = () => {};                                           // met tout de suite à l'état final ce qui attend encore
+let finir = () => {}, reprendre = () => {};                     // tout mettre à l'état final ; remettre en place ce qui se rejoue
 if (!calme.matches && 'IntersectionObserver' in window) {
-  const lancer = c => { const z = attente.get(c); if (!z) return; veille.unobserve(c); presque.unobserve(c); attente.delete(c); void z.offsetWidth; z.classList.remove('attente'); scene(z).joue?.(z); };
-  // Départ quand le dessin a bien pris place à l'écran, ou s'il reste visible plus d'une seconde au bas de l'écran.
-  const veille = new IntersectionObserver(L => L.forEach(e => e.isIntersecting && lancer(e.target)), { rootMargin: '0px 0px -24% 0px' }), rappels = new Map();
-  const presque = new IntersectionObserver(L => L.forEach(e => { clearTimeout(rappels.get(e.target)); if (e.isIntersecting) rappels.set(e.target, setTimeout(() => lancer(e.target), 1100)); }));
-  const attendre = (z, c) => { z.classList.add('attente'); scene(z).avant?.(z); attente.set(c, z); veille.observe(c); presque.observe(c); };
+  const attente = new Map(), rappels = new Map(), rejoues = []; // attente : dessin observé -> scène qui n'a pas encore joué
+  const oublier = c => { clearTimeout(rappels.get(c)); rappels.delete(c); };
+  const armer = (z, c) => { z.classList.add('attente'); scene(z).avant?.(z); attente.set(c, z); };
+  const lancer = c => { const z = attente.get(c); if (!z) return; attente.delete(c); oublier(c); if (!scene(z).revoir) vigie.unobserve(c); void z.offsetWidth; z.classList.remove('attente'); scene(z).joue?.(z); };
+  // Départ quand le dessin est bien en vue : 60 % de sa hauteur, ou la moitié de l'écran s'il est très grand. S'il reste à demi visible, il part au bout de deux secondes.
+  const vigie = new IntersectionObserver(L => L.forEach(e => {
+    const c = e.target, vu = e.intersectionRect.height, h = e.boundingClientRect.height;
+    if (!attente.has(c)) return;
+    if (vu > 0 && vu >= Math.min(.59 * h, .5 * innerHeight)) lancer(c);
+    else if (vu < .34 * h) oublier(c);
+    else if (!rappels.has(c)) rappels.set(c, setTimeout(() => lancer(c), 2000));
+  }), { rootMargin: '0px 0px -12% 0px', threshold: Array.from({ length: 21 }, (_, i) => i / 20) });
+  const attendre = (z, c) => {
+    armer(z, c); vigie.observe(c);
+    if (!scene(z).revoir) return;
+    rejoues.push([z, c]); c.classList.add('revoir');             // se rejoue à chaque passage, et au toucher
+    new IntersectionObserver(([e]) => { if (!e.isIntersecting && !attente.has(c) && !fige) armer(z, c); }).observe(c);
+    c.addEventListener('click', () => { if (!fige) { armer(z, c); lancer(c); } });
+  };
   for (const z of scenes) {
     const s = scene(z);
     if ((etroit || s.toujours) && s.lignes) $$(s.lignes, z).forEach(l => attendre(l, l));          // sur un téléphone, chaque ligne part quand elle arrive à l'écran
     else attendre(z, s.cible ? $(s.cible, z) : z);
   }
-  finir = () => { for (const z of attente.values()) { z.classList.remove('attente'); scene(z).fin?.(z); } attente.clear(); };
+  finir = () => { for (const [c, z] of attente) { oublier(c); z.classList.remove('attente'); scene(z).fin?.(z); } attente.clear(); for (const [z] of rejoues) scene(z).fin(z); };
+  reprendre = () => { for (const [z, c] of rejoues) { armer(z, c); vigie.unobserve(c); vigie.observe(c); } };
   addEventListener('beforeprint', () => finir());
 } else for (const z of scenes) if (z.dataset.anime === 'foret') peindre(z, 1);
 const foret = $('[data-anime=foret]');
-if (foret) { let l = innerWidth; addEventListener('resize', () => { if (innerWidth !== l) { l = innerWidth; peindre(foret, foret.classList.contains('attente') ? 0 : 1); } }); }
+if (foret) {
+  const attend = () => foret.classList.contains('attente'); let l = innerWidth;
+  addEventListener('resize', () => { if (innerWidth !== l) { l = innerWidth; peindre(foret, attend() ? 0 : 1); } });
+  document.fonts?.ready.then(() => { if (attend()) peindre(foret, 0); });                          // les mots du dessin, dans la bonne police
+}
 
 // Mouvements continus : trains, patineurs, nuages, étoiles. Ils s'arrêtent hors de l'écran, sur demande, ou si le lecteur préfère le calme.
 const films = $$('.coupe-svg,.carte,.lot,.train-nuit').filter(s => s.pauseAnimations).map(s => ({ s, visible: true }));
@@ -144,7 +165,7 @@ if (lot && !calme.matches) {
 // Bouton « Arrêter les animations ».
 const figer = $('.figer');
 if (figer && !calme.matches) {
-  const appliquer = v => { fige = v; if (v) finir(); racine.classList.toggle('fige', v); figer.textContent = EN ? (v ? 'Restart the animations' : 'Stop the animations') : v ? 'Relancer les animations' : 'Arrêter les animations'; films.forEach(regler); try { sessionStorage.setItem('fige', v ? '1' : ''); } catch {} };
+  const appliquer = v => { fige = v; if (v) finir(); else reprendre(); racine.classList.toggle('fige', v); figer.textContent = EN ? (v ? 'Restart the animations' : 'Stop the animations') : v ? 'Relancer les animations' : 'Arrêter les animations'; films.forEach(regler); try { sessionStorage.setItem('fige', v ? '1' : ''); } catch {} };
   figer.hidden = false; figer.addEventListener('click', () => appliquer(!fige));
   let avant = ''; try { avant = sessionStorage.getItem('fige'); } catch {}
   if (avant) appliquer(true);
